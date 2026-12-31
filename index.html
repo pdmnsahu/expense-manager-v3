@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C0143C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- GoatCounter analytics: replace YOURCODE with your GoatCounter site code. -->
+<script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<title>Expense Manager</title>
+<style>
+:root{
+  --brand:#C0143C; --brand-d:#9F0F30; --brand-soft:#FDE8EE;
+  --bg:#F8F9FB; --card:#FFFFFF; --text:#0F172A; --muted:#64748B;
+  --border:#E2E8F0; --green:#15803D; --red:#B91C1C; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.brand b{font-size:16px;letter-spacing:.3px;color:var(--brand)}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.monthbox{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:12px}
+h2{font-size:15px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:20px;font-weight:700;margin-top:5px}
+.stat .v.brand{color:var(--brand)}
+.stat .v.neg{color:var(--red)}
+.stat .s{color:var(--muted);font-size:12px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+input,select{font:inherit;padding:10px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);min-width:0;width:100%;font-size:15px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+.hint{font-size:11px;color:var(--muted);font-weight:400}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--brand-soft);color:var(--brand);border:0;border-radius:999px;padding:5px 10px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit}
+.chip.plain{background:#EEF2F6;color:var(--muted)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;white-space:nowrap;font-family:inherit}
+.btn:hover{background:var(--brand-d)}
+.btn:focus-visible{outline:2px solid var(--brand-d);outline-offset:2px}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #FECACA;padding:5px 10px;font-size:12px}
+.toolbar{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.saved{color:var(--green);font-size:12px;font-weight:600;margin-right:auto}
+.tablewrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tfoot td{background:#FAFBFC;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--brand-soft);color:var(--brand)}
+.pill.in{background:#DCFCE7;color:var(--green)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.muted{color:var(--muted)}
+.neg{color:var(--red);font-weight:600}
+.pos{color:var(--green);font-weight:600}
+.summaryline{background:var(--brand-soft);color:var(--brand);font-weight:600;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60}
+.toast.show{display:block}
+.bar{height:8px;background:#EEF2F6;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar span{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip.on{background:var(--brand);color:#fff}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+@media(max-width:700px){.top{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">₹</div>
+      <div><b>EXPENSE MANAGER</b><small>Where the money goes</small></div>
+    </div>
+    <div class="monthbox">Month
+      <input type="month" id="month" style="width:auto" onchange="render()">
+      <button class="btn ghost" style="padding:7px 12px" onclick="showTab('reports')">Reports</button>
+    </div>
+  </div>
+
+  <section class="tab-panel active" id="tab-tracker">
+  <!-- Summary -->
+  <div class="stats">
+    <div class="stat"><div class="l">Money received</div><div class="v" id="sIn">—</div><div class="s" id="sInNote"></div></div>
+    <div class="stat"><div class="l">Spent this month</div><div class="v brand" id="sOut">—</div><div class="s" id="sOutNote"></div></div>
+    <div class="stat"><div class="l">Balance left</div><div class="v" id="sBal">—</div><div class="s" id="sBalNote"></div></div>
+  </div>
+  <div class="card" style="margin-top:-4px">
+    <div class="muted" style="font-size:12px">Share of the money used this month</div>
+    <div class="bar"><span id="barFill"></span></div>
+  </div>
+
+  <!-- Add money received -->
+  <div class="card">
+    <h3>Money received</h3>
+    <p class="muted" style="margin:0 0 12px">Record money given to you, with the date.</p>
+    <div class="grid">
+      <label>Date<input type="date" id="in_date"></label>
+      <label>Amount (₹)<input id="in_amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+    </div>
+    <div class="toolbar"><span class="saved" id="savedIn"></span><button class="btn" onclick="saveIn()">Save money received</button></div>
+  </div>
+
+  <!-- Add expense -->
+  <div class="card">
+    <h3>Add an expense</h3>
+    <div class="grid">
+      <label>Date<input type="date" id="ex_date"></label>
+      <label>Category<select id="ex_cat"></select></label>
+      <label>Amount (₹)<input id="ex_amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" onfocus="this.select()"></label>
+      <label>Note <span class="hint">(optional)</span><input id="ex_note" placeholder="e.g. Vegetables at market" autocomplete="off"></label>
+    </div>
+    <div class="quick">
+      <button class="chip" onclick="quickAdd(50)">+50</button>
+      <button class="chip" onclick="quickAdd(100)">+100</button>
+      <button class="chip" onclick="quickAdd(500)">+500</button>
+      <button class="chip plain" onclick="$('ex_amt').value=''">Clear amount</button>
+    </div>
+    <div class="toolbar"><span class="saved" id="savedEx"></span><button class="btn" onclick="saveExpense()">Save expense</button></div>
+  </div>
+
+  <!-- Spending by category -->
+  <h2>Where the money went</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Share</th></tr></thead>
+    <tbody id="catRows"></tbody>
+  </table></div>
+
+  <!-- Expense log -->
+  <h2>Expenses this month</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead>
+    <tbody id="expRows"></tbody>
+  </table></div>
+
+  <!-- Money received log -->
+  <h2>Money received this month</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th class="num">Amount</th><th></th></tr></thead>
+    <tbody id="inRows"></tbody>
+  </table></div>
+
+  <div class="actions">
+    <button class="btn ghost" onclick="exportCSV()">Download this month (CSV)</button>
+  </div>
+  </section>
+
+  <!-- REPORTS TAB -->
+  <section class="tab-panel" id="tab-reports">
+    <div class="top" style="margin-bottom:12px">
+      <h2 style="margin:0">Reports</h2>
+      <button class="btn ghost" onclick="showTab('tracker')">Back to tracker</button>
+    </div>
+    <div class="card">
+      <div class="quick" style="margin:0 0 12px">
+        <button class="chip" data-range="today" onclick="presetRange('today')">Today</button>
+        <button class="chip" data-range="month" onclick="presetRange('month')">This month</button>
+        <button class="chip" data-range="custom" onclick="setCustom()">Selected date range</button>
+      </div>
+      <div class="grid">
+        <label>From<input type="date" id="r_from" onchange="setCustom()"></label>
+        <label>To<input type="date" id="r_to" onchange="setCustom()"></label>
+      </div>
+    </div>
+    <div class="summaryline" id="rLabel"></div>
+    <div class="stats">
+      <div class="stat"><div class="l">Money received</div><div class="v" id="rIn">—</div><div class="s" id="rInNote"></div></div>
+      <div class="stat"><div class="l">Spent</div><div class="v brand" id="rOut">—</div><div class="s" id="rOutNote"></div></div>
+      <div class="stat"><div class="l">Balance left</div><div class="v" id="rBal">—</div><div class="s" id="rBalNote"></div></div>
+    </div>
+
+    <h2>Where the money went</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Share</th></tr></thead>
+      <tbody id="rCats"></tbody>
+    </table></div>
+
+    <h2>Expenses</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th></tr></thead>
+      <tbody id="rExp"></tbody>
+    </table></div>
+
+    <h2>Money received</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th class="num">Amount</th></tr></thead>
+      <tbody id="rIns"></tbody>
+    </table></div>
+
+    <div class="actions">
+      <button class="btn ghost" onclick="exportReportCSV()">Download this report (CSV)</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const num = n => Number(n) || 0;
+const rd2 = n => Math.round(num(n) * 100) / 100;
+const inr = n => "₹" + rd2(n).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const todayISO = () => iso(new Date());
+const fmtDate = d => new Date(d + "T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const CATS = ["Groceries","Vegetables & fruit","Milk & dairy","Gas / fuel","Electricity & water","Medicine & health","Household","School & kids","Transport","Parcel","Staff payment","Other"];
+const KEY = "expense-manager.v1";
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2000); }
+function flash(id){ const el=$(id); el.textContent="✓ Saved"; setTimeout(()=>el.textContent="",2000); }
+function quickAdd(amt){ const v = parseAmt($("ex_amt").value) || 0; $("ex_amt").value = String(rd2(v + amt)); }
+
+/* Amounts: digits and one decimal point, max 2 decimals */
+function cleanAmt(s){
+  s = String(s).replace(/[^0-9.]/g, "");
+  const dot = s.indexOf(".");
+  let whole = dot === -1 ? s : s.slice(0, dot);
+  let dec = dot === -1 ? "" : s.slice(dot + 1).replace(/\./g, "").slice(0, 2);
+  whole = whole.replace(/^0+(?=\d)/, "");
+  return dot === -1 ? whole : whole + "." + dec;
+}
+function parseAmt(s){
+  const v = parseFloat(cleanAmt(s));
+  return (isNaN(v) || v <= 0 || v > 10000000) ? NaN : rd2(v);
+}
+
+/* ---------- Storage (this device only) ---------- */
+let data = Object.assign({received:[], expenses:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+/* ---------- Month helpers ---------- */
+const currentMonth = () => $("month").value || todayISO().slice(0,7);
+const inMonth = (date, m) => date.startsWith(m);
+const monthLabel = m => { const [y,mo] = m.split("-").map(Number); return new Date(y, mo-1, 1).toLocaleDateString("en-IN",{month:"long",year:"numeric"}); };
+
+/* ---------- Actions ---------- */
+function saveIn(){
+  const amt = parseAmt($("in_amt").value);
+  const date = $("in_date").value || todayISO();
+  if (!(amt > 0)) { toast("Please type an amount greater than zero"); return; }
+  data.received.push({ id: uid(), date, amount: amt });
+  $("in_amt").value = ""; save(); render(); flash("savedIn");
+}
+function saveExpense(){
+  const amt = parseAmt($("ex_amt").value);
+  const date = $("ex_date").value || todayISO();
+  if (!(amt > 0)) { toast("Please type an amount greater than zero"); return; }
+  data.expenses.push({ id: uid(), date, category: $("ex_cat").value, amount: amt, note: $("ex_note").value.trim() });
+  $("ex_amt").value = ""; $("ex_note").value = ""; save(); render(); flash("savedEx");
+}
+function deleteItem(kind, id){
+  if (!confirm(kind === "in" ? "Delete this money received entry?" : "Delete this expense?")) return;
+  if (kind === "in") data.received = data.received.filter(x => x.id !== id);
+  else data.expenses = data.expenses.filter(x => x.id !== id);
+  save(); render(); toast("Deleted");
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const m = currentMonth();
+  $("month").value = m;
+  if (!$("in_date").value) $("in_date").value = todayISO();
+  if (!$("ex_date").value) $("ex_date").value = todayISO();
+  if (!$("ex_cat").options.length) $("ex_cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+
+  /* Only money and spending from this month are counted in the summary */
+  const inList  = data.received.filter(x => inMonth(x.date, m)).sort((a,b) => a.date < b.date ? 1 : -1);
+  const outList = data.expenses.filter(x => inMonth(x.date, m)).sort((a,b) => a.date < b.date ? 1 : -1);
+  const totalIn  = inList.reduce((a,x) => a + num(x.amount), 0);
+  const totalOut = outList.reduce((a,x) => a + num(x.amount), 0);
+  const balance  = rd2(totalIn - totalOut);
+  const pct = totalIn > 0 ? Math.min(100, Math.round(totalOut / totalIn * 100)) : 0;
+
+  $("sIn").textContent = inr(totalIn);
+  $("sInNote").textContent = `${inList.length} entr${inList.length===1?"y":"ies"}`;
+  $("sOut").textContent = inr(totalOut);
+  $("sOutNote").textContent = `${outList.length} expense${outList.length===1?"":"s"} in ${monthLabel(m)}`;
+  $("sBal").textContent = inr(balance);
+  $("sBal").className = "v " + (balance < 0 ? "neg" : "pos");
+  $("sBalNote").textContent = balance < 0 ? "Spent more than received" : "Left to spend";
+  $("barFill").style.width = pct + "%";
+
+  /* By category */
+  const byCat = {};
+  outList.forEach(x => byCat[x.category] = (byCat[x.category] || 0) + num(x.amount));
+  const cats = Object.keys(byCat).sort((a,b) => byCat[b] - byCat[a]);
+  $("catRows").innerHTML = cats.length
+    ? cats.map(c => `<tr><td>${esc(c)}</td><td class="num">${inr(byCat[c])}</td>
+        <td class="num">${totalOut ? Math.round(byCat[c]/totalOut*100) : 0}%</td></tr>`).join("")
+      + `<tr><td><b>Total</b></td><td class="num"><b>${inr(totalOut)}</b></td><td class="num"><b>100%</b></td></tr>`
+    : `<tr><td colspan="3" class="empty">No expenses this month yet.</td></tr>`;
+
+  /* Expense log */
+  $("expRows").innerHTML = outList.length
+    ? outList.map(x => `<tr>
+        <td>${fmtDate(x.date)}</td>
+        <td><span class="pill">${esc(x.category)}</span></td>
+        <td>${esc(x.note || "—")}</td>
+        <td class="num">${inr(x.amount)}</td>
+        <td><button class="btn danger" onclick="deleteItem('ex','${x.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No expenses recorded for this month.</td></tr>`;
+
+  /* Money received log */
+  $("inRows").innerHTML = inList.length
+    ? inList.map(x => `<tr>
+        <td>${fmtDate(x.date)}</td>
+        <td class="num">${inr(x.amount)}</td>
+        <td><button class="btn danger" onclick="deleteItem('in','${x.id}')">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty">No money received this month.</td></tr>`;
+  renderReports();
+}
+
+/* ---------- CSV export for the selected month ---------- */
+function exportCSV(){
+  const m = currentMonth();
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const rows = [["Date","Type","Category / From","Note","Amount"]];
+  data.received.filter(x => inMonth(x.date, m)).forEach(x => rows.push([x.date,"Money received","","",rd2(x.amount)]));
+  data.expenses.filter(x => inMonth(x.date, m)).forEach(x => rows.push([x.date,"Expense",x.category,x.note,rd2(x.amount)]));
+  rows.sort((a,b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const csv = rows.map(r => r.map(q).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = `expenses_${m}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  if (name === "reports") {
+    if (!$("r_from").value) presetRange("month");
+    renderReports();
+  }
+  window.scrollTo({top:0});
+}
+
+/* ---------- Reports ---------- */
+function setChips(which){
+  document.querySelectorAll("[data-range]").forEach(b => b.classList.toggle("on", b.dataset.range === which));
+}
+function presetRange(which){
+  const now = new Date();
+  if (which === "today") { $("r_from").value = todayISO(); $("r_to").value = todayISO(); }
+  if (which === "month") {
+    $("r_from").value = iso(new Date(now.getFullYear(), now.getMonth(), 1));
+    $("r_to").value = iso(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  }
+  setChips(which);
+  renderReports();
+}
+function setCustom(){ setChips("custom"); renderReports(); }
+
+function reportRange(){
+  const a = $("r_from").value, b = $("r_to").value;
+  if (!a || !b || a > b) return null;
+  return {a, b};
+}
+function renderReports(){
+  const r = reportRange();
+  const emptyRow = (id, cols, msg) => { $(id).innerHTML = `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`; };
+  if (!r) {
+    $("rLabel").textContent = "Pick a start date that is before the end date.";
+    ["rIn","rOut","rBal"].forEach(id => $(id).textContent = "—");
+    ["rInNote","rOutNote","rBalNote"].forEach(id => $(id).textContent = "");
+    emptyRow("rCats", 3, "No expenses in this range."); emptyRow("rExp", 4, "No expenses in this range.");
+    emptyRow("rIns", 2, "No money received in this range.");
+    return;
+  }
+  const inR = x => x.date >= r.a && x.date <= r.b;
+  const ins = data.received.filter(inR).sort((x,y) => x.date < y.date ? 1 : -1);
+  const outs = data.expenses.filter(inR).sort((x,y) => x.date < y.date ? 1 : -1);
+  const totalIn = ins.reduce((s,x) => s + num(x.amount), 0);
+  const totalOut = outs.reduce((s,x) => s + num(x.amount), 0);
+  const balance = rd2(totalIn - totalOut);
+
+  $("rLabel").textContent = `${fmtDate(r.a)} to ${fmtDate(r.b)}`;
+  $("rIn").textContent = inr(totalIn);
+  $("rInNote").textContent = `${ins.length} entr${ins.length===1?"y":"ies"}`;
+  $("rOut").textContent = inr(totalOut);
+  $("rOutNote").textContent = `${outs.length} expense${outs.length===1?"":"s"}`;
+  $("rBal").textContent = inr(balance);
+  $("rBal").className = "v " + (balance < 0 ? "neg" : "pos");
+  $("rBalNote").textContent = balance < 0 ? "Spent more than received" : "Left to spend";
+
+  const byCat = {};
+  outs.forEach(x => byCat[x.category] = (byCat[x.category] || 0) + num(x.amount));
+  const cats = Object.keys(byCat).sort((a,b) => byCat[b] - byCat[a]);
+  $("rCats").innerHTML = cats.length
+    ? cats.map(c => `<tr><td>${esc(c)}</td><td class="num">${inr(byCat[c])}</td>
+        <td class="num">${totalOut ? Math.round(byCat[c]/totalOut*100) : 0}%</td></tr>`).join("")
+      + `<tr><td><b>Total</b></td><td class="num"><b>${inr(totalOut)}</b></td><td class="num"><b>100%</b></td></tr>`
+    : `<tr><td colspan="3" class="empty">No expenses in this range.</td></tr>`;
+
+  $("rExp").innerHTML = outs.length
+    ? outs.map(x => `<tr><td>${fmtDate(x.date)}</td><td><span class="pill">${esc(x.category)}</span></td>
+        <td>${esc(x.note || "—")}</td><td class="num">${inr(x.amount)}</td></tr>`).join("")
+      + `<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${inr(totalOut)}</b></td></tr>`
+    : `<tr><td colspan="4" class="empty">No expenses in this range.</td></tr>`;
+
+  $("rIns").innerHTML = ins.length
+    ? ins.map(x => `<tr><td>${fmtDate(x.date)}</td><td class="num">${inr(x.amount)}</td></tr>`).join("")
+      + `<tr><td><b>Total</b></td><td class="num"><b>${inr(totalIn)}</b></td></tr>`
+    : `<tr><td colspan="2" class="empty">No money received in this range.</td></tr>`;
+}
+function exportReportCSV(){
+  const r = reportRange();
+  if (!r) { toast("Pick a start date that is before the end date"); return; }
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const rows = [["Date","Type","Category","Note","Amount"]];
+  data.received.filter(x => x.date >= r.a && x.date <= r.b).forEach(x => rows.push([x.date,"Money received","","",rd2(x.amount)]));
+  data.expenses.filter(x => x.date >= r.a && x.date <= r.b).forEach(x => rows.push([x.date,"Expense",x.category,x.note,rd2(x.amount)]));
+  rows.sort((x,y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
+  const csv = rows.map(row => row.map(q).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = `expense-report_${r.a}_to_${r.b}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Start ---------- */
+$("month").value = todayISO().slice(0,7);
+render();
+presetRange("month");
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+}
+</script>
+</body>
+</html>
